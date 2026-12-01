@@ -10,8 +10,6 @@ pub fn part1_test() {
 }
 
 pub fn part2_test() {
-  todo
-
   assert aoc.Day01
     |> aoc.read_input
     |> result.try(day01.part2)

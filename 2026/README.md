@@ -26,7 +26,7 @@ Part 2: xxx
 
 | Day | Challenge  | Stars |
 | :-: | ---------- | :---: |
-|  1  | Dusty Shed |  ⭐️   |
+|  1  | Dusty Shed | ⭐️⭐️  |
 |  2  |            |       |
 |  3  |            |       |
 |  4  |            |       |
