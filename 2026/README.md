@@ -27,7 +27,7 @@ Part 2: xxx
 | Day | Challenge            | Stars |
 | :-: | -------------------- | :---: |
 |  1  | Dusty Shed           | ⭐️⭐️  |
-|  2  | Fulminating Farmland |  ⭐️   |
+|  2  | Fulminating Farmland | ⭐️⭐️  |
 |  3  |                      |       |
 |  4  |                      |       |
 |  5  |                      |       |
