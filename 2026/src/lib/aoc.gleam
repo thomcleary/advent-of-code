@@ -1,4 +1,5 @@
 import day01
+import day02
 import gleam/erlang/application
 import gleam/result
 import simplifile
@@ -10,7 +11,7 @@ type PartFn =
 
 pub type Day {
   Day01
-  // Day02
+  Day02
   // Day03
   // Day04
   // Day05
@@ -26,7 +27,7 @@ pub type Day {
 pub fn parse_day(str: String) -> Result(Day, Nil) {
   case str {
     "1" | "01" -> Ok(Day01)
-    // "2" | "02" -> Ok(Day02)
+    "2" | "02" -> Ok(Day02)
     // "3" | "03" -> Ok(Day03)
     // "4" | "04" -> Ok(Day04)
     // "5" | "05" -> Ok(Day05)
@@ -44,7 +45,7 @@ pub fn parse_day(str: String) -> Result(Day, Nil) {
 pub fn day_to_parts(day: Day) -> #(PartFn, PartFn) {
   case day {
     Day01 -> #(day01.part1, day01.part2)
-    // Day02 -> #(day02.part1, day02.part2)
+    Day02 -> #(day02.part1, day02.part2)
     // Day03 -> #(day03.part1, day03.part2)
     // Day04 -> #(day04.part1, day04.part2)
     // Day05 -> #(day05.part1, day05.part2)
@@ -61,7 +62,7 @@ pub fn day_to_parts(day: Day) -> #(PartFn, PartFn) {
 pub fn day_to_string(day: Day) -> String {
   case day {
     Day01 -> "01"
-    // Day02 -> "02"
+    Day02 -> "02"
     // Day03 -> "03"
     // Day04 -> "04"
     // Day05 -> "05"
