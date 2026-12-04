@@ -28,7 +28,7 @@ Part 2: xxx
 | :-: | -------------------- | :---: |
 |  1  | Dusty Shed           | ⭐️⭐️  |
 |  2  | Fulminating Farmland | ⭐️⭐️  |
-|  3  | Foggy Forest         |  ⭐️   |
+|  3  | Foggy Forest         | ⭐️⭐️  |
 |  4  |                      |       |
 |  5  |                      |       |
 |  6  |                      |       |

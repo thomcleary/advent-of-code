@@ -6,40 +6,57 @@ import gleam/string
 
 pub const part1_answer = "298"
 
-pub const part2_answer = "TODO"
+pub const part2_answer = "1119"
 
 pub fn part1(input: String) -> Result(String, String) {
   use map <- result.map(parse_map(input))
 
-  map.tiles
-  |> list.filter(fn(tile) { tile.kind == Tree })
-  |> list.fold(from: 0, with: fn(squares, tile) {
-    let rows_remaining = map.size.row - tile.position.row - 1
-    let columns_remaining = map.size.column - tile.position.column - 1
-    let max_size = int.min(rows_remaining, columns_remaining)
+  map
+  |> count_squares(
+    is_top_right: fn(top_left, tree) {
+      tree.column > top_left.column && tree.row == top_left.row
+    },
+    to_corners: fn(top_left, top_right) {
+      let column_diff = top_right.column - top_left.column
 
-    squares
-    + int.range(from: 1, to: max_size + 1, with: 0, run: fn(acc, i) {
-      let top_right =
-        Position(row: tile.position.row, column: tile.position.column + i)
       let bottom_left =
-        Position(row: tile.position.row + i, column: tile.position.column)
+        Position(row: top_left.row + column_diff, column: top_left.column)
       let bottom_right =
-        Position(row: tile.position.row + i, column: tile.position.column + i)
+        Position(row: top_left.row + column_diff, column: top_right.column)
 
-      let corners = [top_right, bottom_left, bottom_right]
-
-      case list.all(corners, set.contains(map.trees, _)) {
-        True -> acc + 1
-        False -> acc
-      }
-    })
-  })
+      [top_right, bottom_left, bottom_right]
+    },
+  )
   |> int.to_string
 }
 
 pub fn part2(input: String) -> Result(String, String) {
-  Ok("TODO")
+  use map <- result.map(parse_map(input))
+
+  map
+  |> count_squares(
+    is_top_right: fn(top_left, tree) {
+      tree.column > top_left.column && tree.row >= top_left.row
+    },
+    to_corners: fn(top_left, top_right) {
+      let column_diff = top_right.column - top_left.column
+      let row_diff = top_right.row - top_left.row
+
+      let bottom_left =
+        Position(
+          row: top_left.row + column_diff,
+          column: top_left.column - row_diff,
+        )
+      let bottom_right =
+        Position(
+          row: top_right.row + column_diff,
+          column: top_right.column - row_diff,
+        )
+
+      [top_right, bottom_left, bottom_right]
+    },
+  )
+  |> int.to_string
 }
 
 type Position {
@@ -51,54 +68,64 @@ type Tile {
   Ground
 }
 
-type MapTile {
-  MapTile(position: Position, kind: Tile)
-}
-
-type Map {
-  Map(tiles: List(MapTile), trees: set.Set(Position), size: Position)
-}
+type Map =
+  List(#(Position, Tile))
 
 fn parse_map(input: String) -> Result(Map, String) {
-  let rows =
-    input
-    |> string.trim
-    |> string.split(on: "\n")
-    |> list.map(fn(row) { row |> string.to_graphemes })
-
-  let size =
-    Position(
-      row: rows |> list.length,
-      column: rows |> list.transpose |> list.length,
-    )
-
-  use map <- result.map(
-    rows
-    |> list.index_map(fn(row, r) {
-      row
-      |> list.index_map(fn(tile, c) { #(Position(row: r, column: c), tile) })
-      |> list.try_map(fn(square) {
-        let #(position, tile) = square
-        case tile {
-          "." -> Ok(MapTile(position, Ground))
-          "#" -> Ok(MapTile(position, Tree))
-          _ -> Error("Invalid tile: " <> tile)
-        }
-      })
-    })
-    |> result.all
-    |> result.map(list.flatten),
-  )
-
-  let trees =
-    map
-    |> list.filter_map(fn(square) {
-      case square.kind {
-        Tree -> Ok(square.position)
-        _ -> Error(Nil)
+  input
+  |> string.trim
+  |> string.split(on: "\n")
+  |> list.map(fn(row) { row |> string.to_graphemes })
+  |> list.index_map(fn(row, r) {
+    row
+    |> list.index_map(fn(tile, c) { #(Position(row: r, column: c), tile) })
+    |> list.try_map(fn(square) {
+      let #(position, tile) = square
+      case tile {
+        "." -> Ok(#(position, Ground))
+        "#" -> Ok(#(position, Tree))
+        _ -> Error("Invalid tile: " <> tile)
       }
     })
+  })
+  |> result.all
+  |> result.map(list.flatten)
+}
+
+fn count_squares(
+  map: Map,
+  is_top_right is_top_right: fn(Position, Position) -> Bool,
+  to_corners to_corners: fn(Position, Position) -> List(Position),
+) -> Int {
+  let tree_map =
+    map
+    |> list.filter_map(fn(tile) {
+      let #(position, kind) = tile
+      case kind {
+        Tree -> Ok(position)
+        Ground -> Error(Nil)
+      }
+    })
+
+  let trees =
+    tree_map
     |> set.from_list
 
-  Map(map, trees, size)
+  tree_map
+  |> list.fold(from: 0, with: fn(squares, top_left) {
+    let found =
+      trees
+      |> set.filter(fn(tree) { is_top_right(top_left, tree) })
+      |> set.to_list
+      |> list.map(fn(top_right) { to_corners(top_left, top_right) })
+      |> list.map(fn(corners) {
+        case list.all(corners, set.contains(trees, _)) {
+          True -> 1
+          False -> 0
+        }
+      })
+      |> int.sum
+
+    squares + found
+  })
 }
